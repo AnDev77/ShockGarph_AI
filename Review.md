@@ -141,3 +141,7 @@ python -m uvicorn shockgraph_briefing_api.app:create_app --factory --host 127.0.
 - 이유: 사용자가 Java에서 RAG를 구현하기로 결정했다. Python은 예측·가격 연구와 이관 참고 코드로 남는다.
 - 추가 기능: 문서의 현재 지시만 변경한다. 실행 코드·운영 배포는 바뀌지 않는다.
 - 검증·한계: #18 main 병합과 현재 Java 게이트웨이 및 세 저장소 역할을 확인했다. 실제 Java RAG·Kafka·LLM은 이후 구현·검증한다.
+
+## 2026-12-08 Java 뉴스 수집·검토 초안 자동화
+
+[기능 리뷰](docs/reviews/java-news-capture-automation-review.md): scripts/capture_java_news.mjs와 workflow/config를 추가했다. 기존 ECR 이미지·Alpaca/R2 설정을 재사용하고 Java 제품 로직만 실행한다. 자동 공개/임의 명령 권한은 없다. Node6/actionlint, wheel14/Ruff/Pyright/269시험 통과. 실제 IAM/SSM 적용·예약·공개 인수는 미완료다. 증분 checkpoint/영속 색인은 Java 후속 계획이다.

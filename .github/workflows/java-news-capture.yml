@@ -1,0 +1,58 @@
+name: Java 뉴스 수집·검토 초안 자동화
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 21 * * 1-5'
+      timezone: America/New_York
+permissions:
+  contents: read
+concurrency:
+  group: shockgraph-news-capture
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: node --test scripts/capture_java_news.test.mjs
+  capture:
+    if: github.ref == 'refs/heads/main' && vars.NEWS_CAPTURE_ENABLED == 'true'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    environment: news-capture
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NEWS_RUN_ROLE_ARN: ${{ vars.NEWS_RUN_ROLE_ARN }}
+      NEWS_SSM_DOCUMENT_SHA256: ${{ vars.NEWS_SSM_DOCUMENT_SHA256 }}
+      ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+      ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+      ALPACA_TRADING_ENVIRONMENT: ${{ vars.ALPACA_TRADING_ENVIRONMENT || 'paper' }}
+      SHOCKGRAPH_R2_ACCOUNT_ID: ${{ vars.SHOCKGRAPH_R2_ACCOUNT_ID }}
+      SHOCKGRAPH_R2_BUCKET: ${{ vars.SHOCKGRAPH_R2_BUCKET }}
+      SHOCKGRAPH_R2_ACCESS_KEY_ID: ${{ secrets.SHOCKGRAPH_R2_ACCESS_KEY_ID }}
+      SHOCKGRAPH_R2_SECRET_ACCESS_KEY: ${{ secrets.SHOCKGRAPH_R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd
+        with:
+          role-to-assume: ${{ vars.NEWS_RUN_ROLE_ARN }}
+          role-session-name: news-capture-${{ github.run_id }}
+          role-duration-seconds: 7200
+          aws-region: us-east-2
+      - name: 현재 배포 digest 확인·ECR 수집·비공개 보관·검토 초안 생성
+        run: node scripts/capture_java_news.mjs

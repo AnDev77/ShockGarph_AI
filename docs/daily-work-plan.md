@@ -25,3 +25,7 @@ Java doChallenge가 CAMT 공시 수집·RAG·Kafka 생성 작업을 담당한다
 - #18 기존 코드의 로컬 정적 검사, 전체 194개 시험, wheel 빌드·필수 소스 12개 검사 성공. Starlette 사용 중단 경고 1건은 남았다.
 - 신규 런타임 기능·main 병합·배포·실 Kafka/LLM 호출은 이번 정리에서 수행하지 않았다.
 - 구조·선택 이유·복원 기준은 [Review.md](../Review.md)와 [정리 리뷰](reviews/branch-cleanup-2026-11-17.md)에 있다.
+
+## 2026-12-08 뉴스 공개 목표 작업 카드
+
+직전: Python 가격 연구 workflow만 있고 Java 뉴스 전달 경로가 없음. 이번: 검증된 현재 ECR의 Java collector→비공개 R2 archive/readback→고정 SSM import/generate 조율을 추가했다. 제품 구현은 Java/웹 PR에 의존한다. 로컬 Node6·wheel14·Ruff/Pyright·전체269개 통과. 실제 운영 권한 적용/실자료/예약/승인 공개는 아직 수행하지 않았다. 연구 성능/사업성 HOLD는 바꾸지 않는다. 기존 한 기능 뉴스 공개 작업의 연결이며 예측 연구 기능을 확장하지 않는다.

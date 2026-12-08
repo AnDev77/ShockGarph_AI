@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "reference": "shockgraph-alpaca-news-v1",
+  "provider": "alpaca",
+  "usage": {
+    "allowed_storage": true,
+    "allowed_embedding": true,
+    "allowed_llm_transfer": true,
+    "allowed_public_display": false
+  },
+  "attribution": ["publisher", "canonical_url", "published_at", "fetched_at"],
+  "max_archive_bytes": 20000000,
+  "max_bucket_bytes": 8000000000,
+  "publication": "exact-content human approval only"
+}
